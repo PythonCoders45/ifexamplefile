@@ -1,0 +1,136 @@
+# os_boot.if — simulated OS boot sequence 
+
+print '=== Boot Manager ==='
+input {string} 'Enter OS name (e.g., Windows 11):' then os_name
+input {string} 'Enter username:' then user
+
+# Write boot log header
+write('boot.log', 'Boot log for ' + os_name + ' (user=' + user + ')\n')
+
+# Utility: progress bar
+func progress(title, steps)
+    set bar = ''
+    for i in 1 to steps
+        set bar = bar + '#'
+        print title + ' [' + bar + ']'
+    end
+end
+
+# Utility: log lines
+func log(line)
+    # Append-style: read current log, add line, write back
+    set current = read('boot.log')
+    set current = current + line + '\n'
+    write('boot.log', current)
+end
+
+# Utility: start a “service”
+func start_service(name)
+    print 'Starting service: ' + name + ' ...'
+    log('Service ' + name + ' started')
+end
+
+print ''
+print '=== Firmware / BIOS POST ==='
+log('POST: Hardware checks begin')
+progress('POST checks', 10)
+print 'POST complete.'
+log('POST: Completed')
+
+print ''
+print '=== Bootloader ==='
+print 'Loading bootloader for ' + os_name + ' ...'
+log('Bootloader: Loading ' + os_name)
+progress('Bootloader load', 8)
+
+print ''
+print '=== Kernel initialization ==='
+print 'Initializing kernel...'
+log('Kernel: Initialization start')
+progress('Kernel modules', 12)
+print 'Kernel initialized.'
+log('Kernel: Initialization complete')
+
+print ''
+print '=== Device and driver setup ==='
+start_service('ACPI Manager')
+start_service('Disk I/O')
+start_service('Network Stack')
+start_service('Graphics Driver')
+start_service('Audio Driver')
+
+print ''
+print '=== System services ==='
+start_service('Security Center')
+start_service('Credential Manager')
+start_service('Time Service')
+start_service('Print Spooler')
+start_service('Updater')
+
+print ''
+print '=== User session ==='
+print 'Preparing login screen...'
+progress('Login UI', 5)
+log('Login: UI ready')
+
+input {string} 'Enter password (demo accepts any):' then password
+print 'Authenticating user ' + user + ' ...'
+progress('Authentication', 6)
+print 'Welcome, ' + user + '!'
+log('Login: ' + user + ' authenticated')
+
+print ''
+print '=== Desktop environment ==='
+start_service('Shell (Explorer)')
+start_service('Notification Center')
+start_service('Clipboard Manager')
+start_service('Window Manager')
+
+print ''
+print 'Launching desktop...'
+progress('Desktop load', 10)
+print 'Desktop ready.'
+
+print ''
+print '=== Start menu ==='
+print '1) Open File Explorer'
+print '2) Open Notepad'
+print '3) Open Settings'
+print '4) Network Status'
+print '5) Shutdown (simulated)'
+
+input {int} 'Choose an option (1-5):' then choice
+
+if choice == 1 then
+    print 'Opening File Explorer...'
+    log('Desktop: File Explorer opened')
+    progress('Explorer', 5)
+elif choice == 2 then
+    print 'Opening Notepad...'
+    log('Desktop: Notepad opened')
+    write('notes.txt', 'Welcome to your simulated Notepad.\n')
+    progress('Notepad', 4)
+elif choice == 3 then
+    print 'Opening Settings...'
+    log('Desktop: Settings opened')
+    progress('Settings', 4)
+elif choice == 4 then
+    print 'Checking network...'
+    log('Desktop: Network status viewed')
+    progress('Network check', 6)
+    print 'Network: Connected (simulated)'
+else
+    print 'Shutdown requested...'
+    log('System: Shutdown initiated by user')
+    progress('Shutdown', 6)
+    print 'System halted (simulated).'
+    exit(0)
+end
+
+print ''
+print '=== Session active ==='
+print 'You can rerun this script to simulate another boot.'
+log('Session: User is active on desktop')
+
+print 'Boot log saved to boot.log'
+print 'Done.'
